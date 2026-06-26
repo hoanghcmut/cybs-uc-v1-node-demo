@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <base href="/nodedemo/" />
+  <title>Unified Checkout | Capture Context</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="app-body">
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Unified Checkout demo home">
+      <span class="brand-mark" aria-hidden="true"><span>UC</span></span>
+      <span class="brand-name">Unified Checkout</span>
+      <small>Node.js demo</small>
+    </a>
+    <div class="header-status"><span class="status-dot" aria-hidden="true"></span><span>Local HTTPS enabled</span></div>
+  </header>
+
+  <main class="builder-page">
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <h1>Session Initialization</h1>
+      </div>
+      <div class="origin-banner" aria-live="polite">
+        <span class="origin-label">Browser origin</span>
+        <code id="appOrigin">Loading…</code>
+        <button id="syncOriginBtn" class="text-button" type="button">Sync target origin</button>
+      </div>
+    </section>
+
+    <nav class="stepper" aria-label="Checkout setup progress">
+      <div class="step is-active"><span>01</span><div><b>Capture Context</b><small>Create a signed session</small></div></div>
+      <div class="step-line" aria-hidden="true"></div>
+      <div class="step"><span>02</span><div><b>Checkout</b><small>Mount Unified Checkout</small></div></div>
+      <div class="step-line" aria-hidden="true"></div>
+      <div class="step"><span>03</span><div><b>Result</b><small>View the payment outcome</small></div></div>
+    </nav>
+
+    <div class="builder-grid">
+      <section class="surface builder-surface">
+        <div class="surface-heading">
+          <div>
+            <p class="eyebrow">Step 1 of 2</p>
+            <h2>Configure the secure session</h2>
+            <p>Pick the presentation mode before creating the Capture Context.</p>
+          </div>
+          <span id="jsonState" class="state-pill neutral">Checking JSON</span>
+        </div>
+
+        <fieldset class="display-mode-picker" aria-describedby="displayModeHint">
+          <legend>Unified Checkout display mode</legend>
+          <div class="mode-options">
+            <label class="mode-option">
+              <input type="radio" name="uc-display-mode" value="SIDEBAR" checked />
+              <span class="mode-option-card">
+                <span class="mode-icon sidebar-icon" aria-hidden="true"><i></i><i></i></span>
+                <span><b>Sidebar</b><small>Payment options open in CyberSource’s hosted right-side panel.</small></span>
+                <span class="choice-check" aria-hidden="true">✓</span>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="uc-display-mode" value="EMBEDDED" />
+              <span class="mode-option-card">
+                <span class="mode-icon embedded-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span><b>Embedded</b><small>Payment selection and payment screen render inside the checkout page.</small></span>
+                <span class="choice-check" aria-hidden="true">✓</span>
+              </span>
+            </label>
+          </div>
+          <small id="displayModeHint" class="field-help">This choice is saved only for the current browser tab and applied automatically on Checkout.</small>
+        </fieldset>
+
+        <div class="template-row">
+          <label class="field">
+            <span>Request template</span>
+            <select id="payloadSelect" aria-label="Capture Context request template"></select>
+          </label>
+          <button id="loadPayload" class="secondary-button" type="button">Load template</button>
+        </div>
+
+        <label class="field editor-field">
+          <span>Capture Context JSON</span>
+          <textarea id="payloadBox" spellcheck="false" aria-describedby="payloadHint"></textarea>
+          <small id="payloadHint">The request must include the displayed browser origin in <code>targetOrigins</code>.</small>
+        </label>
+
+        <div class="action-row">
+          <div class="action-copy"><b>Ready to create a session?</b><small>Credentials remain in the local Node.js server.</small></div>
+          <button id="generateBtn" class="primary-button" type="button"><span>Generate Capture Context</span><span aria-hidden="true">→</span></button>
+        </div>
+        <p id="builderMessage" class="inline-message" role="status"></p>
+      </section>
+
+      <aside class="surface readiness-surface">
+        <p class="eyebrow">Session path</p>
+        <h2>One deliberate handoff.</h2>
+        <ol class="checklist">
+          <li><span class="check-index">1</span><div><b>Validate the browser origin</b><small>The value in <code>targetOrigins</code> must match this HTTPS application.</small></div></li>
+          <li><span class="check-index">2</span><div><b>Create the signed session</b><small>Node signs <code>POST /uc/v1/sessions</code> directly with HTTP Signature.</small></div></li>
+          <li><span class="check-index">3</span><div><b>Mount automatically</b><small>Checkout calls Unified Checkout immediately, using the selected Sidebar or Embedded mode.</small></div></li>
+        </ol>
+        <div class="help-card"><span class="help-card-icon" aria-hidden="true">⌁</span><p><b>Local HTTPS is required</b><br />Run <code>npm run cert</code> once before starting the app.</p></div>
+      </aside>
+    </div>
+
+    <section id="sessionResult" class="session-result surface" hidden>
+      <div class="result-summary">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <div>
+          <p class="eyebrow">Session ready</p>
+          <h2>Capture Context created.</h2>
+          <p id="sessionSummary">The session is stored only in this browser tab.</p>
+        </div>
+        <button id="redirectBtn" class="primary-button checkout-button" type="button"><span>Open checkout</span><span aria-hidden="true">→</span></button>
+      </div>
+      <div class="meta-grid">
+        <div><span>Display mode</span><b id="displayMode">Sidebar</b></div>
+        <div><span>Payment types</span><b id="paymentTypes">—</b></div>
+        <div><span>Expires</span><b id="expirationTime">—</b></div>
+        <div><span>SDK</span><b id="sdkVersion">—</b></div>
+      </div>
+      <details class="technical-details">
+        <summary>Show technical response</summary>
+        <div class="technical-grid">
+          <div><label>CyberSource response</label><pre id="responseBox"></pre></div>
+          <div><label>JWT payload</label><pre id="jwtPayload"></pre></div>
+        </div>
+      </details>
+    </section>
+  </main>
+  <script src="js/index.js"></script>
+</body>
+</html>

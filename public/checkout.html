@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <base href="/nodedemo/" />
+  <title>Unified Checkout | Checkout</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="app-body checkout-body">
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Return to Capture Context builder">
+      <span class="brand-mark" aria-hidden="true"><span>UC</span></span>
+      <span class="brand-name">Unified Checkout</span>
+      <small>Node.js demo</small>
+    </a>
+    <div class="header-status"><span class="lock-icon" aria-hidden="true">⌑</span><span>Secure payment environment</span></div>
+  </header>
+
+  <main class="checkout-page">
+    <section class="checkout-intro">
+      <div>
+        <p class="eyebrow">Demo checkout</p>
+        <h1>Confirm your ticket order.</h1>
+        <p>Secure payment methods are loading automatically.</p>
+      </div>
+      <a class="back-link" href="./">← Create another session</a>
+    </section>
+
+    <nav class="stepper checkout-stepper" aria-label="Checkout progress">
+      <div class="step is-complete"><span>✓</span><div><b>Session ready</b><small>Capture Context created</small></div></div>
+      <div class="step-line is-complete" aria-hidden="true"></div>
+      <div class="step is-active"><span>02</span><div><b>Payment</b><small>Unified Checkout is mounting</small></div></div>
+      <div class="step-line" aria-hidden="true"></div>
+      <div class="step"><span>03</span><div><b>Result</b><small>Authorization outcome</small></div></div>
+    </nav>
+
+    <div class="checkout-grid">
+      <section class="surface order-surface">
+        <div class="surface-heading compact-heading">
+          <div><p class="eyebrow">Order summary</p><h2>Great Moments Concert</h2></div>
+          <span class="ticket-badge">1 ticket</span>
+        </div>
+        <div class="event-ticket">
+          <div class="ticket-art" aria-hidden="true"><span></span><b>GM</b></div>
+          <div><b>Saturday Night Live</b><small>Saturday · 20:00</small><small>Zone A · Row 4 · Seat 18</small></div>
+        </div>
+        <dl class="price-list">
+          <div><dt>Ticket</dt><dd id="ticketAmount">100.00 USD</dd></div>
+          <div><dt>Service fee</dt><dd>0.00 USD</dd></div>
+          <div class="price-total"><dt>Total</dt><dd id="totalAmount">100.00 USD</dd></div>
+        </dl>
+        <div class="order-note"><span aria-hidden="true">✓</span><p>Card details are handled by CyberSource Unified Checkout.</p></div>
+      </section>
+
+      <section class="surface payment-surface">
+        <div class="surface-heading payment-heading">
+          <div>
+            <p class="eyebrow">Secure payment</p>
+            <h2>Choose a payment method</h2>
+            <p id="paymentStatus" class="payment-status">Preparing your protected payment experience…</p>
+          </div>
+          <span id="modeBadge" class="state-pill neutral">Sidebar</span>
+        </div>
+
+        <section id="uc-container" class="uc-section" aria-live="polite" aria-busy="true">
+          <div class="uc-section-header">
+            <div><p class="eyebrow">CyberSource Unified Checkout</p><h3>Available payment methods</h3></div>
+            <span id="ucState" class="loading-chip working">Starting</span>
+          </div>
+          <div id="uc-mount" class="uc-mount">
+            <div class="uc-placeholder"><span class="spinner" aria-hidden="true"></span><p>Starting secure payment methods…</p><small>This may take a moment.</small></div>
+          </div>
+        </section>
+
+        <details class="checkout-log">
+          <summary>Developer log</summary>
+          <pre id="ucScriptLog"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const clientLibrary = sessionStorage.getItem('clientLibrary');
+    const clientLibraryIntegrity = sessionStorage.getItem('clientLibraryIntegrity');
+
+    function loadCheckoutApplication() {
+      const appScript = document.createElement('script');
+      appScript.src = 'js/checkout.js';
+      document.body.appendChild(appScript);
+    }
+
+    if (!clientLibrary) {
+      console.error('Missing clientLibrary in sessionStorage. Return to the Capture Context builder.');
+      loadCheckoutApplication();
+    } else {
+      const ucScript = document.createElement('script');
+      ucScript.src = clientLibrary;
+      if (clientLibraryIntegrity) {
+        ucScript.integrity = clientLibraryIntegrity;
+        ucScript.crossOrigin = 'anonymous';
+      }
+      ucScript.onload = loadCheckoutApplication;
+      ucScript.onerror = () => {
+        console.error('Failed to load the Unified Checkout SDK.');
+        loadCheckoutApplication();
+      };
+      document.head.appendChild(ucScript);
+    }
+  </script>
+</body>
+</html>

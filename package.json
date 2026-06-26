@@ -1,0 +1,16 @@
+{
+  "name": "cybs-uc-v1-direct-http-signature",
+  "version": "3.1.0",
+  "private": true,
+  "description": "CyberSource Unified Checkout v1 demo with direct HTTP Signature, local HTTPS, /nodedemo routing, and automatic UC mounting.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "cert": "node scripts/generate-cert.js",
+    "cert:check": "node scripts/check-cert.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
